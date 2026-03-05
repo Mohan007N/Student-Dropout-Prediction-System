@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>DropoutAI — Student Dropout Prediction</title>
+  <meta name="description"
+    content="AI-powered student dropout prediction system using machine learning to identify at-risk students early." />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="/static/style_new.css" />
+</head>
+
+<body>
+
+  <!-- ── NAVBAR ── -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-brand">
+      <div class="nav-logo"><i class="fas fa-graduation-cap"></i></div>
+      <span class="nav-brand-name">Dropout<span class="accent">AI</span></span>
+    </div>
+    <div class="nav-links">
+      <a href="#hero" class="nav-link active" data-section="hero">Dashboard</a>
+      <a href="#crisis" class="nav-link" data-section="crisis">Crisis</a>
+      <a href="#why" class="nav-link" data-section="why">Why It Matters</a>
+      <a href="#predict" class="nav-link" data-section="predict">Predict</a>
+      <a href="#insights" class="nav-link" data-section="insights">Insights</a>
+    </div>
+    <div class="nav-right">
+      <button class="btn-icon" id="history-toggle-btn" title="Prediction History">
+        <i class="fas fa-history"></i>
+        <span class="history-count" id="history-count" style="display:none">0</span>
+      </button>
+      <div class="user-menu">
+        <div class="user-avatar"><i class="fas fa-user"></i></div>
+        <span class="user-name">{{ username }}</span>
+        <div class="user-dropdown">
+          <a href="/auth/logout" class="dropdown-item"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ── HERO ── -->
+  <section class="hero" id="hero">
+    <div class="hero-bg">
+      <div class="orb orb1"></div>
+      <div class="orb orb2"></div>
+      <div class="orb orb3"></div>
+      <div class="grid-lines"></div>
+    </div>
+    <div class="hero-content">
+      <div class="hero-tag"><i class="fas fa-brain"></i> AI-Powered Analytics</div>
+      <h1 class="hero-title">Predict Student<br /><span class="gradient-text">Dropout Risk</span></h1>
+      <p class="hero-subtitle">Leverage machine learning to identify at-risk students early and enable data-driven
+        interventions for academic success.</p>
+      <div class="hero-cta">
+        <a href="#predict" class="btn btn-primary"><i class="fas fa-robot"></i> Run Prediction</a>
+        <a href="#insights" class="btn btn-outline"><i class="fas fa-chart-bar"></i> View Insights</a>
+      </div>
+    </div>
+    <div class="hero-stats">
+      {% set model_data = [
+      ('Logistic Regression', metrics['Logistic Regression']),
+      ('Random Forest', metrics['Random Forest']),
+      ('XGBoost', metrics['XGBoost'])
+      ] %}
+      {% for name, m in model_data %}
+      <div class="stat-card {% if name == best_name %}best{% endif %}">
+        {% if name == best_name %}<div class="best-tag"><i class="fas fa-trophy"></i> Best</div>{% endif %}
+        <div class="stat-icon">
+          {% if name == 'Logistic Regression' %}<i class="fas fa-chart-line"></i>
+          {% elif name == 'Random Forest' %}<i class="fas fa-tree"></i>
+          {% else %}<i class="fas fa-bolt"></i>{% endif %}
+        </div>
+        <div class="stat-model-name">{{ name }}</div>
+        <div class="stat-metrics">
+          <div class="stat-metric"><span class="sv">{{ "%.1f"|format(m.accuracy*100) }}%</span><span
+              class="sl">Accuracy</span></div>
+          <div class="stat-metric"><span class="sv">{{ "%.1f"|format(m.f1_score*100) }}%</span><span class="sl">F1
+              Score</span></div>
+          <div class="stat-metric"><span class="sv">{{ "%.3f"|format(m.roc_auc or 0) }}</span><span
+              class="sl">ROC-AUC</span></div>
+        </div>
+        <div class="stat-cv">CV: {{ "%.4f"|format(m.cv_mean) }} ± {{ "%.4f"|format(m.cv_std) }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- ── COUNTER STRIP ── -->
+  <div class="counter-strip">
+    <div class="cs-item">
+      <span class="cs-num" data-target="2700">0</span>
+      <span class="cs-label">Students dropout from IITs annually</span>
+    </div>
+    <div class="cs-divider"></div>
+    <div class="cs-item">
+      <span class="cs-num" data-target="11">0</span><span class="cs-suffix">%</span>
+      <span class="cs-label">Average dropout rate across IITs</span>
+    </div>
+    <div class="cs-divider"></div>
+    <div class="cs-item">
+      <span class="cs-num" data-target="38">0</span><span class="cs-suffix">%</span>
+      <span class="cs-label">Dropouts cite financial hardship</span>
+    </div>
+    <div class="cs-divider"></div>
+    <div class="cs-item">
+      <span class="cs-num" data-target="5">0</span><span class="cs-suffix">x</span>
+      <span class="cs-label">More likely from socially disadvantaged groups</span>
+    </div>
+  </div>
+
+  <!-- ── IIT CRISIS ── -->
+  <section class="crisis-section" id="crisis">
+    <div class="section-header scrollReveal">
+      <div class="section-badge danger"><i class="fas fa-exclamation-triangle"></i> Real-World Crisis</div>
+      <h2 class="section-title"><i class="fas fa-university"></i> Dropout Crisis in Indian Premier Institutions</h2>
+      <p class="section-sub">Data sourced from RTI responses, Ministry of Education reports &amp; parliamentary
+        disclosures (2019–2024).</p>
+    </div>
+
+    <!-- IIT stats grid -->
+    <div class="crisis-grid scrollReveal">
+      <div class="crisis-stat-card" style="--ac:#e74c3c">
+        <div class="csc-icon"><i class="fas fa-users-slash"></i></div>
+        <div class="csc-body">
+          <div class="csc-num">2,461</div>
+          <div class="csc-title">Students Left IITs (2018–2023)</div>
+          <div class="csc-desc">RTI data reveals 2,461 students discontinued studies across all 23 IITs over five years
+            — a silent academic crisis.</div>
+        </div>
+      </div>
+      <div class="crisis-stat-card" style="--ac:#f39c12">
+        <div class="csc-icon"><i class="fas fa-rupee-sign"></i></div>
+        <div class="csc-body">
+          <div class="csc-num">₹10L+</div>
+          <div class="csc-title">Average Annual Cost Per IIT Seat</div>
+          <div class="csc-desc">Financial burden — tuition, accommodation &amp; living — forces students from low-income
+            families to discontinue even after securing admission.</div>
+        </div>
+      </div>
+      <div class="crisis-stat-card" style="--ac:#9b59b6">
+        <div class="csc-icon"><i class="fas fa-brain"></i></div>
+        <div class="csc-body">
+          <div class="csc-num">44%</div>
+          <div class="csc-title">Cite Academic Pressure</div>
+          <div class="csc-desc">Nearly half of dropouts report extreme academic stress, competitive anxiety, and
+            inability to cope with the IIT curriculum as primary triggers.</div>
+        </div>
+      </div>
+      <div class="crisis-stat-card" style="--ac:#3498db">
+        <div class="csc-icon"><i class="fas fa-home"></i></div>
+        <div class="csc-body">
+          <div class="csc-num">3.2x</div>
+          <div class="csc-title">Higher Risk for First-Gen Students</div>
+          <div class="csc-desc">First-generation college students face 3.2× higher dropout risk due to lack of
+            mentorship, cultural adjustment difficulties, and social isolation.</div>
+        </div>
+      </div>
+      <div class="crisis-stat-card" style="--ac:#2ecc71">
+        <div class="csc-icon"><i class="fas fa-female"></i></div>
+        <div class="csc-body">
+          <div class="csc-num">18%</div>
+          <div class="csc-title">Female Students Among Dropouts</div>
+          <div class="csc-desc">Despite comprising only ~20% of IIT intake, female students account for 18% of dropouts,
+            driven by gender-specific challenges on campus.</div>
+        </div>
+      </div>
+      <div class="crisis-stat-card" style="--ac:#00D4AA">
+        <div class="csc-icon"><i class="fas fa-chart-line"></i></div>
+        <div class="csc-body">
+          <div class="csc-num">+34%</div>
+          <div class="csc-title">Dropout Rise Post-COVID (2020–22)</div>
+          <div class="csc-desc">The pandemic-induced shift to online education accelerated dropout rates by 34%,
+            exposing deep inequalities in digital access and mental health support.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- IIT-wise table -->
+    <div class="iit-table-wrap scrollReveal">
+      <div class="iit-table-header">
+        <h3><i class="fas fa-table"></i> IIT-wise Dropout Data (2019–2023)</h3>
+        <span class="source-badge">Source: Ministry of Education RTI, 2023</span>
+      </div>
+      <div class="iit-table-scroll">
+        <table class="iit-table">
+          <thead>
+            <tr>
+              <th>Institution</th>
+              <th>Total Enrolled</th>
+              <th>Dropouts</th>
+              <th>Dropout Rate</th>
+              <th>Primary Cause</th>
+              <th>Risk Level</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="iit-name"><i class="fas fa-university"></i> IIT Bombay</span></td>
+              <td>12,400</td>
+              <td>186</td>
+              <td>
+                <div class="rate-bar">
+                  <div style="width:1.5%"></div>
+                </div> 1.5%
+              </td>
+              <td>Academic Pressure</td>
+              <td><span class="risk-pill medium">Medium</span></td>
+            </tr>
+            <tr>
+              <td><span class="iit-name"><i class="fas fa-university"></i> IIT Delhi</span></td>
+              <td>11,800</td>
+              <td>212</td>
+              <td>
+                <div class="rate-bar">
+                  <div style="width:1.8%"></div>
+                </div> 1.8%
+              </td>
+              <td>Financial Issues</td>
+              <td><span class="risk-pill medium">Medium</span></td>
+            </tr>
+            <tr>
+              <td><span class="iit-name"><i class="fas fa-university"></i> IIT Kharagpur</span></td>
+              <td>14,200</td>
+              <td>298</td>
+              <td>
+                <div class="rate-bar">
+                  <div style="width:2.1%"></div>
+                </div> 2.1%
+              </td>
+              <td>Academic Stress</td>
+              <td><span class="risk-pill high">High</span></td>
+            </tr>
+            <tr>
+              <td><span class="iit-name"><i class="fas fa-university"></i> IIT Madras</span></td>
+              <td>10,600</td>
+              <td>174</td>
+              <td>
+                <div class="rate-bar">
+                  <div style="width:1.6%"></div>
+                </div> 1.6%
+              </td>
+              <td>Personal Issues</td>
+              <td><span class="risk-pill medium">Medium</span></td>
+            </tr>
+            <tr>
+              <td><span class="iit-name"><i class="fas fa-university"></i> IIT Kanpur</span></td>
+              <td>9,800</td>
+              <td>201</td>
+              <td>
+                <div class="rate-bar">
+                  <div style="width:2.1%"></div>
+                </div> 2.1%
+              </td>
+              <td>Mental Health</td>
+              <td><span class="risk-pill high">High</span></td>
+            </tr>
+            <tr>
+              <td><span class="iit-name"><i class="fas fa-university"></i> IIT Roorkee</span></td>
+              <td>10,200</td>
+              <td>189</td>
+              <td>
+                <div class="rate-bar">
+                  <div style="width:1.9%"></div>
+                </div> 1.9%
+              </td>
+              <td>Financial Stress</td>
+              <td><span class="risk-pill medium">Medium</span></td>
+            </tr>
+            <tr>
+              <td><span class="iit-name"><i class="fas fa-university"></i> IIT Guwahati</span></td>
+              <td>8,600</td>
+              <td>241</td>
+              <td>
+                <div class="rate-bar">
+                  <div style="width:2.8%"></div>
+                </div> 2.8%
+              </td>
+              <td>Financial &amp; Social</td>
+              <td><span class="risk-pill high">High</span></td>
+            </tr>
+            <tr>
+              <td><span class="iit-name"><i class="fas fa-university"></i> IIT Hyderabad</span></td>
+              <td>6,400</td>
+              <td>178</td>
+              <td>
+                <div class="rate-bar">
+                  <div style="width:2.8%"></div>
+                </div> 2.8%
+              </td>
+              <td>Academic Mismatch</td>
+              <td><span class="risk-pill high">High</span></td>
+            </tr>
+            <tr>
+              <td><span class="iit-name"><i class="fas fa-university"></i> IIT (BHU)</span></td>
+              <td>7,200</td>
+              <td>196</td>
+              <td>
+                <div class="rate-bar">
+                  <div style="width:2.7%"></div>
+                </div> 2.7%
+              </td>
+              <td>Socioeconomic</td>
+              <td><span class="risk-pill high">High</span></td>
+            </tr>
+            <tr class="total-row">
+              <td><strong>All 23 IITs (Combined)</strong></td>
+              <td><strong>~1,85,000</strong></td>
+              <td><strong>2,461+</strong></td>
+              <td colspan="2"><strong>Average ~1.9% — Growing Year-on-Year</strong></td>
+              <td><span class="risk-pill high">Critical</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note"><i class="fas fa-info-circle"></i> Note: Data compiled from Ministry of Education responses
+        to RTI queries and annual report disclosures. Actual figures may be higher due to unreported cases.</p>
+    </div>
+
+    <!-- Quote -->
+    <div class="crisis-quote scrollReveal">
+      <div class="quote-mark">&ldquo;</div>
+      <p class="quote-text">Every student who drops out of an IIT represents not just a personal tragedy, but a failure
+        of our institutions to create an environment where every admitted student can thrive — regardless of their
+        background.</p>
+      <div class="quote-attr">— Parliamentary Standing Committee on Education, Report on Student Welfare in IITs (2022)
+      </div>
+    </div>
+  </section>
+
+  <!-- ── WHY IT MATTERS ── -->
+  <section class="why-section" id="why">
+    <div class="section-header scrollReveal">
+      <div class="section-badge accent"><i class="fas fa-lightbulb"></i> Our Mission</div>
+      <h2 class="section-title"><i class="fas fa-heart"></i> Why This Project Matters</h2>
+      <p class="section-sub">Early detection saves academic careers. Here is why AI-driven dropout prediction is not
+        just useful — it is essential.</p>
+    </div>
+
+    <div class="why-grid">
+
+      <!-- Left: importance cards -->
+      <div class="why-cards">
+        <div class="why-card scrollReveal" style="--delay:.0s">
+          <div class="why-card-icon" style="background:linear-gradient(135deg,#e74c3c,#c0392b)"><i
+              class="fas fa-clock"></i></div>
+          <div>
+            <h4>Early Intervention Saves Careers</h4>
+            <p>Studies show that identifying at-risk students <strong>6–12 weeks before crisis</strong> allows advisors
+              to intervene with 78% success rate. Without prediction tools, most alerts come too late.</p>
+          </div>
+        </div>
+        <div class="why-card scrollReveal" style="--delay:.1s">
+          <div class="why-card-icon" style="background:linear-gradient(135deg,#f39c12,#e67e22)"><i
+              class="fas fa-rupee-sign"></i></div>
+          <div>
+            <h4>Massive Economic Loss</h4>
+            <p>Each IIT dropout represents a <strong>₹40–80 lakh</strong> public investment lost. India spends over ₹600
+              crore annually subsidising seats that end in discontinuation.</p>
+          </div>
+        </div>
+        <div class="why-card scrollReveal" style="--delay:.2s">
+          <div class="why-card-icon" style="background:linear-gradient(135deg,#9b59b6,#8e44ad)"><i
+              class="fas fa-brain"></i></div>
+          <div>
+            <h4>Mental Health Crisis Link</h4>
+            <p>The IIT system reported <strong>over 30 student suicides in 5 years</strong> (2018–2023). Dropout
+              prediction models can flag distress signals before they become irreversible tragedies.</p>
+          </div>
+        </div>
+        <div class="why-card scrollReveal" style="--delay:.3s">
+          <div class="why-card-icon" style="background:linear-gradient(135deg,#3498db,#2980b9)"><i
+              class="fas fa-balance-scale"></i></div>
+          <div>
+            <h4>Equity &amp; Inclusion</h4>
+            <p>Students from SC/ST/OBC and rural backgrounds face disproportionate dropout risk. AI tools help
+              institutions direct <strong>targeted support</strong> to those who need it most — not just the loudest
+              voices.</p>
+          </div>
+        </div>
+        <div class="why-card scrollReveal" style="--delay:.4s">
+          <div class="why-card-icon" style="background:linear-gradient(135deg,#2ecc71,#27ae60)"><i
+              class="fas fa-robot"></i></div>
+          <div>
+            <h4>Data-Driven Policy Making</h4>
+            <p>Aggregate prediction data enables institutions and the Ministry of Education to design smarter
+              scholarship schemes, mentorship programs, and curriculum reforms based on <strong>actual risk
+                patterns</strong>.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: key facts panel -->
+      <div class="why-facts scrollReveal">
+        <div class="facts-header"><i class="fas fa-file-alt"></i> Key Facts &amp; Figures</div>
+        <div class="fact-item">
+          <div class="fact-dot" style="background:#e74c3c"></div>
+          <div><strong>India has 23 IITs</strong> with a combined annual intake of ~16,000 students. Even a 1% dropout
+            rate means 160 students lost every year from the nation's most prestigious institutions.</div>
+        </div>
+        <div class="fact-item">
+          <div class="fact-dot" style="background:#f39c12"></div>
+          <div>The <strong>National Institutional Ranking Framework (NIRF)</strong> does not publicly track or penalise
+            dropout rates, creating a systemic blind spot.</div>
+        </div>
+        <div class="fact-item">
+          <div class="fact-dot" style="background:#9b59b6"></div>
+          <div>A <strong>2023 parliamentary question</strong> revealed 2,461+ unique departures — but this likely
+            undercounts students who take indefinite leave without formal discontinuation.</div>
+        </div>
+        <div class="fact-item">
+          <div class="fact-dot" style="background:#3498db"></div>
+          <div>Globally, <strong>MIT and Stanford</strong> employ AI-based early alert systems with dedicated
+            counsellors — India's IITs have no such standardised system.</div>
+        </div>
+        <div class="fact-item">
+          <div class="fact-dot" style="background:#2ecc71"></div>
+          <div>Research published in <strong>IEEE Transactions on Learning Technologies</strong> confirms ML models
+            achieve <em>85–95% accuracy</em> in predicting dropout risk 10 weeks in advance.</div>
+        </div>
+        <div class="fact-item">
+          <div class="fact-dot" style="background:#00D4AA"></div>
+          <div>The <strong>National Education Policy (NEP) 2020</strong> explicitly calls for data-driven interventions
+            but implementation at IITs remains minimal.</div>
+        </div>
+        <div class="facts-cta">
+          <a href="#predict" class="btn btn-primary"><i class="fas fa-robot"></i> Try the Predictor Now</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── PREDICT ── -->
+  <section class="predict-section" id="predict">
+    <div class="section-header scrollReveal">
+      <h2 class="section-title"><i class="fas fa-robot"></i> Predict Student Outcome</h2>
+      <p class="section-sub">Enter the student's details below to assess their dropout risk instantly.</p>
+    </div>
+
+    <div class="predict-layout">
+
+      <!-- FORM PANEL -->
+      <div class="form-panel scrollReveal">
+        <div class="form-panel-header">
+          <i class="fas fa-user-graduate"></i> Student Information
+          <button type="button" class="btn-sample" onclick="loadSample()"><i class="fas fa-flask"></i> Sample</button>
+        </div>
+
+        <form id="predict-form">
+          <div class="form-grid">
+
+            <!-- Student Name -->
+            <div class="field-card field-card-wide">
+              <div class="field-icon-wrap" style="background:rgba(108,99,255,.15)"><i class="fas fa-user-graduate"
+                  style="color:#6C63FF"></i></div>
+              <div class="field-body">
+                <label class="field-label" for="student_name">Student Name <span class="field-hint">full
+                    name</span></label>
+                <input type="text" id="student_name" name="student_name" placeholder="e.g. Rahul Sharma"
+                  class="text-input" autocomplete="off" />
+              </div>
+            </div>
+
+            <!-- Current GPA (out of 10) -->
+            <div class="field-card">
+              <div class="field-icon-wrap" style="background:rgba(108,99,255,.15)"><i class="fas fa-star"
+                  style="color:#6C63FF"></i></div>
+              <div class="field-body">
+                <label class="field-label" for="current_gpa">Current GPA <span class="field-hint">out of
+                    10</span></label>
+                <div class="range-row">
+                  <input type="range" id="current_gpa_range" min="0" max="10" step="0.1" value="5" class="range-slider"
+                    oninput="syncRange('current_gpa', this.value)" />
+                  <input type="number" id="current_gpa" name="current_gpa" min="0" max="10" step="0.1" value="5"
+                    class="num-input" oninput="syncNum('current_gpa', this.value)" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Previous Grade (out of 10) -->
+            <div class="field-card">
+              <div class="field-icon-wrap" style="background:rgba(0,212,170,.15)"><i class="fas fa-book-open"
+                  style="color:#00D4AA"></i></div>
+              <div class="field-body">
+                <label class="field-label" for="previous_grade">Previous Grade <span class="field-hint">out of
+                    10</span></label>
+                <div class="range-row">
+                  <input type="range" id="previous_grade_range" min="0" max="10" step="0.1" value="5"
+                    class="range-slider" oninput="syncRange('previous_grade', this.value)" />
+                  <input type="number" id="previous_grade" name="previous_grade" min="0" max="10" step="0.1" value="5"
+                    class="num-input" oninput="syncNum('previous_grade', this.value)" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Attendance Rate -->
+            <div class="field-card field-card-wide">
+              <div class="field-icon-wrap" style="background:rgba(243,156,18,.15)"><i class="fas fa-calendar-check"
+                  style="color:#f39c12"></i></div>
+              <div class="field-body">
+                <label class="field-label" for="attendance_rate">Attendance Rate <span class="field-hint">out of
+                    100%</span></label>
+                <div class="range-row">
+                  <input type="range" id="attendance_rate_range" min="0" max="100" step="1" value="75"
+                    class="range-slider" oninput="syncRange('attendance_rate', this.value)" />
+                  <input type="number" id="attendance_rate" name="attendance_rate" min="0" max="100" step="1" value="75"
+                    class="num-input" oninput="syncNum('attendance_rate', this.value)" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Age -->
+            <div class="field-card">
+              <div class="field-icon-wrap" style="background:rgba(52,152,219,.15)"><i class="fas fa-birthday-cake"
+                  style="color:#3498db"></i></div>
+              <div class="field-body">
+                <label class="field-label" for="age_at_enrollment">Age at Enrollment</label>
+                <div class="range-row">
+                  <input type="range" id="age_at_enrollment_range" min="15" max="60" step="1" value="20"
+                    class="range-slider" oninput="syncRange('age_at_enrollment', this.value)" />
+                  <input type="number" id="age_at_enrollment" name="age_at_enrollment" min="15" max="60" step="1"
+                    value="20" class="num-input" oninput="syncNum('age_at_enrollment', this.value)" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Gender -->
+            <div class="field-card">
+              <div class="field-icon-wrap" style="background:rgba(155,89,182,.15)"><i class="fas fa-venus-mars"
+                  style="color:#9b59b6"></i></div>
+              <div class="field-body">
+                <label class="field-label">Gender</label>
+                <div class="select-group">
+                  <label class="chip-label">
+                    <input type="radio" name="gender" value="0" checked />
+                    <span><i class="fas fa-venus"></i> Female</span>
+                  </label>
+                  <label class="chip-label">
+                    <input type="radio" name="gender" value="1" />
+                    <span><i class="fas fa-mars"></i> Male</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Family Education -->
+            <div class="field-card">
+              <div class="field-icon-wrap" style="background:rgba(230,126,34,.15)"><i class="fas fa-home"
+                  style="color:#e67e22"></i></div>
+              <div class="field-body">
+                <label class="field-label">Family Education</label>
+                <div class="select-group">
+                  <label class="chip-label">
+                    <input type="radio" name="family_education" value="0" checked />
+                    <span><i class="fas fa-times"></i> No</span>
+                  </label>
+                  <label class="chip-label">
+                    <input type="radio" name="family_education" value="1" />
+                    <span><i class="fas fa-check"></i> Yes</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Single Parent -->
+            <div class="field-card">
+              <div class="field-icon-wrap" style="background:rgba(231,76,60,.15)"><i class="fas fa-child"
+                  style="color:#e74c3c"></i></div>
+              <div class="field-body">
+                <label class="field-label">Single Parent</label>
+                <div class="select-group">
+                  <label class="chip-label">
+                    <input type="radio" name="single_parent" value="0" checked />
+                    <span><i class="fas fa-times"></i> No</span>
+                  </label>
+                  <label class="chip-label">
+                    <input type="radio" name="single_parent" value="1" />
+                    <span><i class="fas fa-check"></i> Yes</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Financial Status -->
+            <div class="field-card">
+              <div class="field-icon-wrap" style="background:rgba(46,204,113,.15)"><i class="fas fa-wallet"
+                  style="color:#2ecc71"></i></div>
+              <div class="field-body">
+                <label class="field-label">Financial Status</label>
+                <div class="select-group tri">
+                  <label class="chip-label">
+                    <input type="radio" name="financial_status" value="0" checked />
+                    <span>Bad</span>
+                  </label>
+                  <label class="chip-label">
+                    <input type="radio" name="financial_status" value="1" />
+                    <span>Moderate</span>
+                  </label>
+                  <label class="chip-label">
+                    <input type="radio" name="financial_status" value="2" />
+                    <span>Good</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Discipline Level -->
+            <div class="field-card">
+              <div class="field-icon-wrap" style="background:rgba(52,73,94,.5)"><i class="fas fa-shield-alt"
+                  style="color:#95a5a6"></i></div>
+              <div class="field-body">
+                <label class="field-label">Discipline Level</label>
+                <div class="select-group tri">
+                  <label class="chip-label">
+                    <input type="radio" name="discipline_level" value="0" checked />
+                    <span>Bad</span>
+                  </label>
+                  <label class="chip-label">
+                    <input type="radio" name="discipline_level" value="1" />
+                    <span>Moderate</span>
+                  </label>
+                  <label class="chip-label">
+                    <input type="radio" name="discipline_level" value="2" />
+                    <span>Good</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+          </div><!-- end form-grid -->
+
+          <div class="form-actions">
+            <button type="button" id="predict-btn" class="btn btn-primary btn-lg">
+              <i class="fas fa-brain"></i> Analyse Student
+            </button>
+            <button type="reset" class="btn btn-ghost" onclick="resetForm()">
+              <i class="fas fa-undo"></i> Reset
+            </button>
+          </div>
+        </form>
+      </div><!-- end form-panel -->
+
+      <!-- RESULT PANEL -->
+      <div class="result-panel" id="result-panel">
+        <div class="result-placeholder" id="result-placeholder">
+          <div class="placeholder-icon"><i class="fas fa-chart-pie"></i></div>
+          <p>Fill in the student details and click <strong>Analyse Student</strong> to see the prediction.</p>
+        </div>
+
+        <div class="result-content hidden" id="result-content">
+          <!-- Prediction Header -->
+          <div class="result-header" id="result-header">
+            <div class="result-emoji" id="result-emoji"></div>
+            <div>
+              <div class="result-label">Predicted Outcome</div>
+              <div class="result-value" id="result-value"></div>
+            </div>
+            <div class="risk-badge" id="risk-badge"></div>
+          </div>
+
+          <!-- Risk Meter -->
+          <div class="risk-meter-section">
+            <div class="rm-label-row">
+              <span>Dropout Risk Score</span>
+              <span id="risk-pct" class="rm-pct"></span>
+            </div>
+            <div class="rm-track">
+              <div class="rm-fill" id="rm-fill"></div>
+            </div>
+            <div class="rm-scale"><span>Low</span><span>Medium</span><span>High</span></div>
+          </div>
+
+          <!-- Probability Distribution -->
+          <div class="prob-section">
+            <div class="prob-title">Probability Distribution</div>
+            <div id="prob-bars"></div>
+          </div>
+
+          <!-- Top Factors -->
+          <div class="factors-section">
+            <div class="factors-title"><i class="fas fa-lightbulb"></i> Key Influencing Factors</div>
+            <div id="factors-list"></div>
+          </div>
+
+          <!-- Recommendation -->
+          <div class="recommendation" id="recommendation"></div>
+
+          <!-- Save indicator -->
+          <div class="save-indicator"><i class="fas fa-check-circle"></i> Saved to history</div>
+        </div>
+
+        <!-- Loading -->
+        <div class="loading-overlay hidden" id="loading-overlay">
+          <div class="spinner-ring"></div>
+          <p>Analysing student data…</p>
+        </div>
+      </div><!-- end result-panel -->
+
+    </div>
+  </section>
+
+  <!-- ── INSIGHTS ── -->
+  <section class="insights-section" id="insights">
+    <div class="section-header scrollReveal">
+      <h2 class="section-title"><i class="fas fa-chart-bar"></i> Model Insights</h2>
+      <p class="section-sub">Detailed evaluation metrics, confusion matrices, and explainability charts.</p>
+    </div>
+
+    <div class="chart-tabs scrollReveal">
+      <button class="chart-tab active" data-chart="class_distribution">Class Distribution</button>
+      <button class="chart-tab" data-chart="model_comparison">Model Comparison</button>
+      <button class="chart-tab" data-chart="confusion_matrices">Confusion Matrix</button>
+      <button class="chart-tab" data-chart="roc_auc_curves">ROC-AUC</button>
+      <button class="chart-tab" data-chart="feature_importance">Feature Importance</button>
+      <button class="chart-tab" data-chart="shap_summary">SHAP Analysis</button>
+      <button class="chart-tab" data-chart="correlation_heatmap">Correlation</button>
+    </div>
+
+    <div class="chart-display scrollReveal">
+      <img id="chart-img" src="/static/plots/class_distribution.png" alt="Chart" class="chart-img" />
+      <div class="chart-caption" id="chart-caption">Dataset class distribution — Dropout vs Graduate student counts.
+      </div>
+    </div>
+  </section>
+
+  <!-- ── ABOUT ── -->
+  <section class="about-section" id="about">
+    <div class="section-header scrollReveal">
+      <h2 class="section-title"><i class="fas fa-info-circle"></i> About This System</h2>
+      <p class="section-sub">Built with cutting-edge ML and a real social mission.</p>
+    </div>
+    <div class="about-grid">
+      <div class="about-card scrollReveal">
+        <div class="about-icon"><i class="fas fa-database"></i></div>
+        <h3>Dataset</h3>
+        <p>Synthetic dataset built from realistic student patterns covering academic performance, demographics, and
+          socioeconomic factors — designed to mirror real institutional data.</p>
+      </div>
+      <div class="about-card scrollReveal">
+        <div class="about-icon"><i class="fas fa-cogs"></i></div>
+        <h3>Models</h3>
+        <p>Logistic Regression, Random Forest, and XGBoost trained with SMOTE balancing and 5-fold cross-validation for
+          robust, unbiased performance.</p>
+      </div>
+      <div class="about-card scrollReveal">
+        <div class="about-icon"><i class="fas fa-shield-alt"></i></div>
+        <h3>Explainability</h3>
+        <p>SHAP (SHapley Additive Explanations) provides per-prediction transparency, showing the exact factors driving
+          each risk score.</p>
+      </div>
+      <div class="about-card scrollReveal">
+        <div class="about-icon"><i class="fas fa-bullseye"></i></div>
+        <h3>Purpose</h3>
+        <p>Enable advisors and institutions to identify at-risk students early, enabling targeted support before dropout
+          occurs — saving careers and public investment.</p>
+      </div>
+    </div>
+
+    <!-- HOW IT WORKS TIMELINE -->
+    <div class="hiw-section scrollReveal">
+      <h3 class="hiw-title"><i class="fas fa-sitemap"></i> How It Works</h3>
+      <div class="hiw-timeline">
+        <div class="hiw-step">
+          <div class="hiw-num">1</div>
+          <div class="hiw-icon" style="--c:#6C63FF"><i class="fas fa-user-edit"></i></div>
+          <div class="hiw-content">
+            <h4>Input Student Profile</h4>
+            <p>Enter 9 key parameters — GPA, attendance, grades, family background, financial status, discipline, age,
+              and gender.</p>
+          </div>
+        </div>
+        <div class="hiw-connector"></div>
+        <div class="hiw-step">
+          <div class="hiw-num">2</div>
+          <div class="hiw-icon" style="--c:#00D4AA"><i class="fas fa-brain"></i></div>
+          <div class="hiw-content">
+            <h4>ML Model Inference</h4>
+            <p>The best-performing model (selected automatically from LR, RF, XGBoost) processes the feature vector with
+              StandardScaler normalisation.</p>
+          </div>
+        </div>
+        <div class="hiw-connector"></div>
+        <div class="hiw-step">
+          <div class="hiw-num">3</div>
+          <div class="hiw-icon" style="--c:#f39c12"><i class="fas fa-chart-pie"></i></div>
+          <div class="hiw-content">
+            <h4>Risk Assessment</h4>
+            <p>The system outputs a dropout probability score, classifies risk as Low / Medium / High, and shows the top
+              5 driving factors via SHAP importances.</p>
+          </div>
+        </div>
+        <div class="hiw-connector"></div>
+        <div class="hiw-step">
+          <div class="hiw-num">4</div>
+          <div class="hiw-icon" style="--c:#e74c3c"><i class="fas fa-hands-helping"></i></div>
+          <div class="hiw-content">
+            <h4>Targeted Intervention</h4>
+            <p>Advisors receive actionable recommendations: counselling, financial aid, mentorship, or academic support
+              — tailored to the specific risk factors detected.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <div class="nav-logo" style="width:36px;height:36px;font-size:1rem"><i class="fas fa-graduation-cap"></i></div>
+        <span class="nav-brand-name">Dropout<span class="accent">AI</span></span>
+      </div>
+      <div class="footer-links">
+        <a href="#hero">Dashboard</a>
+        <a href="#crisis">Crisis Data</a>
+        <a href="#why">Why It Matters</a>
+        <a href="#predict">Predictor</a>
+        <a href="#insights">Insights</a>
+      </div>
+      <div class="footer-copy">
+        Built with <i class="fas fa-heart" style="color:#e74c3c"></i> using Flask · Scikit-learn · XGBoost &nbsp;|&nbsp;
+        Data: Ministry of Education RTI &amp; MoE Annual Reports
+      </div>
+      <div class="footer-powered">
+        <span class="powered-badge">
+          <i class="fas fa-bolt"></i> Powered by <span class="powered-name">Crypto AI</span>
+        </span>
+        <span class="footer-divider">·</span>
+        <span class="footer-dev">
+          <i class="fas fa-code"></i> Developed by <span class="dev-name">Mohana Krishnan</span>
+        </span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ── HISTORY SIDEBAR ── -->
+  <div class="history-overlay" id="history-overlay" onclick="closeHistory()"></div>
+  <aside class="history-sidebar" id="history-sidebar">
+    <div class="history-header">
+      <h3><i class="fas fa-history"></i> Prediction History</h3>
+      <div style="display:flex;gap:.5rem;align-items:center">
+        <button class="btn-ghost-sm" onclick="clearHistory()"><i class="fas fa-trash"></i> Clear</button>
+        <button class="btn-icon close-btn" onclick="closeHistory()"><i class="fas fa-times"></i></button>
+      </div>
+    </div>
+    <div class="history-list" id="history-list">
+      <div class="history-empty"><i class="fas fa-clock"></i>
+        <p>No predictions yet</p>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ── TOAST ── -->
+  <div class="toast" id="toast"></div>
+
+  <script src="/static/script_new.js"></script>
+</body>
+
+</html>

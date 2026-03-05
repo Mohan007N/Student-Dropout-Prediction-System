@@ -1,0 +1,56 @@
+{
+  "Logistic Regression": {
+    "accuracy": 0.977,
+    "precision": 0.977047704770477,
+    "recall": 0.977,
+    "f1_score": 0.9769994249856246,
+    "roc_auc": 0.9979359999999999,
+    "cv_mean": 0.9824994445049947,
+    "cv_std": 0.006471195043988822
+  },
+  "Random Forest": {
+    "accuracy": 0.975,
+    "precision": 0.9750171006156222,
+    "recall": 0.975,
+    "f1_score": 0.974999774997975,
+    "roc_auc": 0.995978,
+    "cv_mean": 0.9809994202858409,
+    "cv_std": 0.004138604181851813
+  },
+  "XGBoost": {
+    "accuracy": 0.975,
+    "precision": 0.9750019000075999,
+    "recall": 0.975,
+    "f1_score": 0.9749999749999749,
+    "roc_auc": 0.996932,
+    "cv_mean": 0.9817494409815855,
+    "cv_std": 0.003020955261092354
+  },
+  "best_model": "Logistic Regression",
+  "class_names": [
+    "Dropout",
+    "Graduate"
+  ],
+  "top_features": [
+    "current_gpa",
+    "attendance_rate",
+    "previous_grade",
+    "discipline_level",
+    "financial_status",
+    "age_at_enrollment",
+    "single_parent",
+    "family_education",
+    "gender"
+  ],
+  "top_feature_scores": [
+    0.5051400470261778,
+    0.25174572107833876,
+    0.1312943406304058,
+    0.04235124214072469,
+    0.038644508577096656,
+    0.014005133613414001,
+    0.010985526881636296,
+    0.004155968976912605,
+    0.001677511075293518
+  ]
+}

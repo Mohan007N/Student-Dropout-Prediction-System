@@ -1,0 +1,52 @@
+{
+  "demo": [
+    {
+      "id": "a130c98a",
+      "timestamp": "04 Mar 2026, 09:21 PM",
+      "inputs": {
+        "current_gpa": 3.2,
+        "previous_grade": 4,
+        "attendance_rate": 45,
+        "age_at_enrollment": 24,
+        "gender": 1,
+        "family_education": 0,
+        "single_parent": 1,
+        "financial_status": 0,
+        "discipline_level": 0
+      },
+      "result": {
+        "prediction": "Dropout",
+        "probabilities": {
+          "Dropout": 100.0,
+          "Graduate": 0.0
+        },
+        "dropout_prob": 100.0,
+        "risk_level": "High",
+        "risk_color": "#e74c3c",
+        "top_factors": [
+          {
+            "feature": "attendance_rate",
+            "score": 11.3286
+          },
+          {
+            "feature": "current_gpa",
+            "score": 1.6164
+          },
+          {
+            "feature": "previous_grade",
+            "score": 0.5252
+          },
+          {
+            "feature": "age_at_enrollment",
+            "score": 0.3361
+          },
+          {
+            "feature": "single_parent",
+            "score": 0.011
+          }
+        ]
+      }
+    }
+  ],
+  "mohan": []
+}
